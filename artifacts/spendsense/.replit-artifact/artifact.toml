@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "SpendSense"
+version = "1.0.0"
+id = "artifacts/spendsense"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 22541
+
+[services.development]
+run = "pnpm --filter @workspace/spendsense run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/spendsense", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/spendsense", "run", "serve" ]
+
+[services.env]
+PORT = "22541"
+BASE_PATH = "/"

@@ -1,0 +1,113 @@
+Build a modern Android mobile application using Flutter for India-focused users.
+
+App Name: SpendSense
+
+Core Idea:
+The app should automatically track user expenses by reading transaction SMS (UPI, bank alerts). There should be no manual entry required. SMS reading must be the core functionality.
+
+Tech Stack:
+
+* Flutter (Dart)
+* State management: Riverpod
+* Local database: Hive
+* No backend (for MVP)
+
+UI Theme:
+
+* Style: Clean fintech UI
+* Primary color: Emerald Green (#10B981)
+* Background: Light gray (#F9FAFB)
+* Cards: White with rounded corners (16px) and soft shadows
+* Text: Dark gray (#111827)
+* Minimal, simple, and trustworthy design
+* Use bottom navigation bar
+
+App Screens (MVP Only):
+
+1. Splash Screen
+
+   * App logo and name centered
+
+2. Onboarding (2 screens)
+
+   * Screen 1: “Track expenses automatically”
+   * Screen 2: “No manual entry needed”
+   * Button: Get Started
+
+3. Permission Screen (Important)
+
+   * Explain clearly:
+     “We read transaction SMS to automatically track your expenses. We do NOT read personal messages or store SMS content.”
+   * Buttons: Allow / Skip
+
+4. Home Screen (Dashboard)
+
+   * Show total monthly spending
+   * Show today and weekly summary
+   * Show last 5 transactions
+
+5. Transactions Screen
+
+   * List of all transactions
+   * Each item shows: amount, merchant, date
+   * Basic filtering (date)
+
+6. Settings Screen
+
+   * Privacy Policy
+   * Clear Data
+   * About
+
+Navigation:
+
+* Bottom tabs:
+  Home | Transactions | Settings
+
+Core Features:
+
+* Read SMS using READ_SMS permission
+* Parse only financial SMS (UPI/bank)
+* Extract:
+
+  * amount
+  * merchant
+  * date
+* Store only extracted data in Hive
+* Do NOT store full SMS content
+
+Data Model:
+Transaction:
+
+* id
+* amount
+* merchant
+* date
+* source (SMS)
+* created_at
+
+Privacy & Security:
+
+* All data stored locally on device
+* No login required
+* No cloud sync
+* No sharing of data
+* Do not upload SMS data to server
+
+Play Store Compliance:
+
+* SMS permission must be clearly justified as core functionality
+* Show in-app permission explanation before requesting SMS access
+* Include privacy policy stating:
+
+  * SMS used only for transaction detection
+  * No personal messages stored or shared
+* Ensure app does not function without SMS (core feature requirement)
+
+Constraints:
+
+* Keep UI simple and fast
+* Do not include AI, OCR, charts, or backend in MVP
+* Focus only on SMS parsing, storage, and display
+
+Goal:
+Deliver a clean, fast, privacy-first MVP that automatically tracks expenses from SMS and provides a simple dashboard view.

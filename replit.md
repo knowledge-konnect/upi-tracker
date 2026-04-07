@@ -16,6 +16,20 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Artifacts
+
+### SpendSense (Mobile App - Expo)
+- **Directory**: `artifacts/spendsense/`
+- **Purpose**: Privacy-first expense tracking via SMS reading (India-focused, UPI/bank SMS)
+- **No backend** — all data stored locally with AsyncStorage
+- **Screens**: Splash → Onboarding (2 slides) → Permission → Home (Dashboard) → Transactions → Settings
+- **Key files**:
+  - `contexts/TransactionContext.tsx` — global transaction state + AsyncStorage persistence
+  - `contexts/OnboardingContext.tsx` — onboarding/permission state
+  - `utils/smsParser.ts` — SMS parsing logic for UPI/bank messages (+ sample data)
+  - `components/TransactionCard.tsx`, `StatCard.tsx`, `EmptyState.tsx` — shared UI
+  - `constants/colors.ts` — emerald green (#10B981) fintech theme
+
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
