@@ -16,7 +16,6 @@ import Animated, {
   useSharedValue,
   interpolate,
   Extrapolation,
-  withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -25,79 +24,70 @@ import { useOnboarding } from "@/contexts/OnboardingContext";
 
 const { width } = Dimensions.get("window");
 
-interface OnboardingSlide {
-  id: string;
-  illustration: React.ReactNode;
-  tag: string;
-  title: string;
-  description: string;
-}
-
 function UPIIllustration({ colors }: { colors: any }) {
   return (
-    <View style={illStyles.wrapper}>
-      <View style={[illStyles.phone, { backgroundColor: colors.foreground, borderRadius: 20 }]}>
-        <View style={[illStyles.phoneScreen, { backgroundColor: colors.card }]}>
-          <View style={[illStyles.phoneTopBar, { backgroundColor: colors.muted }]} />
-          <View style={illStyles.phoneSmsRow}>
-            <View style={[illStyles.phoneSmsIcon, { backgroundColor: colors.emeraldSurface, borderRadius: 6 }]}>
-              <Feather name="message-square" size={10} color={colors.primary} />
+    <View style={ill.root}>
+      <View style={[ill.phoneBody, { backgroundColor: "#1F2937", borderRadius: 22 }]}>
+        <View style={[ill.screen, { backgroundColor: "#F9FAFB" }]}>
+          <View style={[ill.notch, { backgroundColor: "#1F2937" }]} />
+          <View style={[ill.smsCard, { backgroundColor: "#fff", borderRadius: 10, borderColor: "#E5E7EB", borderWidth: 1 }]}>
+            <View style={ill.smsHeader}>
+              <View style={[ill.smsAvatar, { backgroundColor: colors.emeraldSurface, borderRadius: 6 }]}>
+                <Feather name="message-square" size={9} color={colors.primary} />
+              </View>
+              <Text style={[ill.smsSender, { color: "#6B7280" }]}>HDFCBK</Text>
             </View>
-            <View style={illStyles.phoneSmsLines}>
-              <View style={[illStyles.phoneSmsLine, { backgroundColor: colors.muted, width: "80%" }]} />
-              <View style={[illStyles.phoneSmsLine, { backgroundColor: colors.muted, width: "55%" }]} />
-            </View>
+            <View style={[ill.smsLine, { backgroundColor: "#E5E7EB", width: "100%" }]} />
+            <View style={[ill.smsLine, { backgroundColor: "#E5E7EB", width: "70%" }]} />
           </View>
-          <View style={[illStyles.phoneArrow, { borderTopColor: colors.primary }]} />
-          <View style={[illStyles.phoneTxCard, { backgroundColor: colors.emeraldSurface, borderRadius: 8 }]}>
-            <View style={illStyles.phoneTxRow}>
-              <Feather name="check-circle" size={12} color={colors.primary} />
-              <View style={[illStyles.phoneTxLine, { backgroundColor: colors.primary, opacity: 0.5 }]} />
+          <View style={[ill.arrow, { backgroundColor: colors.emeraldSurface, borderRadius: 12 }]}>
+            <Feather name="arrow-down" size={12} color={colors.primary} />
+          </View>
+          <View style={[ill.txCard, { backgroundColor: colors.emeraldSurface, borderRadius: 10 }]}>
+            <View style={ill.txRow}>
+              <Feather name="check-circle" size={11} color={colors.primary} />
+              <Text style={[ill.txLabel, { color: colors.primary }]}>Detected</Text>
             </View>
-            <Text style={[illStyles.phoneTxAmt, { color: colors.primary }]}>₹ 450</Text>
-            <View style={[illStyles.phoneTxLine2, { backgroundColor: colors.muted, width: "60%" }]} />
+            <Text style={[ill.txAmt, { color: colors.foreground }]}>₹450 · Swiggy</Text>
           </View>
         </View>
       </View>
-      <View style={[illStyles.badgeLeft, { backgroundColor: "#DBEAFE", borderRadius: 10 }]}>
-        <Text style={{ fontSize: 10, fontFamily: "Inter_600SemiBold", color: "#1D4ED8" }}>GPay</Text>
+      <View style={[ill.badge1, { backgroundColor: "#DBEAFE", borderRadius: 10 }]}>
+        <Text style={[ill.badgeText, { color: "#1D4ED8" }]}>GPay</Text>
       </View>
-      <View style={[illStyles.badgeRight, { backgroundColor: "#FCE7F3", borderRadius: 10 }]}>
-        <Text style={{ fontSize: 10, fontFamily: "Inter_600SemiBold", color: "#9D174D" }}>Paytm</Text>
+      <View style={[ill.badge2, { backgroundColor: "#FCE7F3", borderRadius: 10 }]}>
+        <Text style={[ill.badgeText, { color: "#9D174D" }]}>PhonePe</Text>
       </View>
-      <View style={[illStyles.badgeBottom, { backgroundColor: "#EDE9FE", borderRadius: 10 }]}>
-        <Text style={{ fontSize: 10, fontFamily: "Inter_600SemiBold", color: "#5B21B6" }}>PhonePe</Text>
+      <View style={[ill.badge3, { backgroundColor: "#EDE9FE", borderRadius: 10 }]}>
+        <Text style={[ill.badgeText, { color: "#5B21B6" }]}>Paytm</Text>
       </View>
     </View>
   );
 }
 
 function DashboardIllustration({ colors }: { colors: any }) {
-  const bars = [0.4, 0.7, 0.55, 0.9, 0.65, 0.5, 0.8];
+  const bars = [0.35, 0.65, 0.5, 1, 0.6, 0.45, 0.75];
   return (
-    <View style={illStyles.wrapper}>
-      <View style={[illStyles.dashCard, { backgroundColor: colors.card, borderRadius: 16, borderColor: colors.border, borderWidth: 1 }]}>
-        <View style={[illStyles.dashHeader, { backgroundColor: colors.primary, borderRadius: 12 }]}>
-          <Text style={{ color: "#fff", fontSize: 11, fontFamily: "Inter_500Medium", opacity: 0.8 }}>This Month</Text>
-          <Text style={{ color: "#fff", fontSize: 22, fontFamily: "Inter_700Bold" }}>₹12,450</Text>
+    <View style={[ill.root, { alignItems: "center" }]}>
+      <View style={[ill.dashCard, { backgroundColor: colors.card, borderRadius: 16, borderColor: colors.border, borderWidth: 1 }]}>
+        <View style={[ill.dashHeader, { backgroundColor: colors.primary, borderRadius: 12 }]}>
+          <Text style={ill.dashHeaderSub}>This Month</Text>
+          <Text style={ill.dashHeaderAmt}>₹12,450</Text>
         </View>
-        <View style={illStyles.dashBars}>
+        <View style={ill.barsWrapper}>
           {bars.map((h, i) => (
-            <View key={i} style={illStyles.dashBarCol}>
-              <View style={[illStyles.dashBar, {
-                height: h * 50,
-                backgroundColor: i === 3 ? colors.primary : colors.emeraldSurface,
-                borderRadius: 4,
-              }]} />
-            </View>
+            <View key={i} style={[ill.bar, { height: h * 44, backgroundColor: i === 3 ? colors.primary : colors.emeraldSurface, borderRadius: 3 }]} />
           ))}
         </View>
-        <View style={illStyles.dashTxPreview}>
-          {[{ name: "Swiggy", amt: "₹450", color: "#FEF2F2" }, { name: "Zomato", amt: "₹280", color: "#FFF7ED" }].map((tx, i) => (
-            <View key={i} style={[illStyles.dashTxRow, { backgroundColor: tx.color, borderRadius: 8 }]}>
-              <View style={[illStyles.dashTxDot, { backgroundColor: colors.primary }]} />
-              <Text style={{ flex: 1, fontSize: 11, fontFamily: "Inter_500Medium", color: colors.foreground }}>{tx.name}</Text>
-              <Text style={{ fontSize: 11, fontFamily: "Inter_600SemiBold", color: "#EF4444" }}>{tx.amt}</Text>
+        <View style={ill.catRow}>
+          {[
+            { label: "Food", color: "#EF4444", bg: "#FEF2F2" },
+            { label: "Transport", color: "#3B82F6", bg: "#EFF6FF" },
+            { label: "Shop", color: "#8B5CF6", bg: "#EDE9FE" },
+          ].map((c) => (
+            <View key={c.label} style={[ill.catChip, { backgroundColor: c.bg, borderRadius: 6 }]}>
+              <View style={[ill.catDot, { backgroundColor: c.color }]} />
+              <Text style={[ill.catLabel, { color: c.color }]}>{c.label}</Text>
             </View>
           ))}
         </View>
@@ -107,70 +97,98 @@ function DashboardIllustration({ colors }: { colors: any }) {
 }
 
 function PrivacyIllustration({ colors }: { colors: any }) {
+  const points = [
+    { icon: "lock", label: "On-device only", color: colors.primary, bg: colors.emeraldSurface },
+    { icon: "wifi-off", label: "No cloud upload", color: "#EF4444", bg: "#FEF2F2" },
+    { icon: "user-x", label: "No account needed", color: "#8B5CF6", bg: "#EDE9FE" },
+  ];
   return (
-    <View style={illStyles.wrapper}>
-      <View style={[illStyles.shieldOuter, { backgroundColor: colors.emeraldSurface, borderRadius: 60 }]}>
-        <View style={[illStyles.shieldInner, { backgroundColor: colors.primary, borderRadius: 48 }]}>
-          <Feather name="lock" size={44} color="#fff" />
+    <View style={[ill.root, { alignItems: "center", gap: 16 }]}>
+      <View style={[ill.shieldRing, { backgroundColor: colors.emeraldSurface, borderRadius: 50 }]}>
+        <View style={[ill.shieldCore, { backgroundColor: colors.primary, borderRadius: 38 }]}>
+          <Feather name="shield" size={36} color="#fff" />
         </View>
       </View>
-      {[
-        { icon: "x", label: "No cloud upload", color: "#FEF2F2", textColor: "#991B1B" },
-        { icon: "check", label: "On-device only", color: colors.emeraldSurface, textColor: colors.emeraldDark },
-        { icon: "x", label: "No account needed", color: "#FEF2F2", textColor: "#991B1B" },
-      ].map((item, i) => (
-        <View
-          key={i}
-          style={[
-            illStyles.privacyChip,
-            {
-              backgroundColor: item.color,
-              borderRadius: 20,
-              top: 60 + i * 70,
-              right: i % 2 === 0 ? -10 : undefined,
-              left: i % 2 !== 0 ? -10 : undefined,
-            },
-          ]}
-        >
-          <Feather name={item.icon as any} size={11} color={item.textColor} />
-          <Text style={{ fontSize: 11, fontFamily: "Inter_600SemiBold", color: item.textColor }}>{item.label}</Text>
-        </View>
-      ))}
+      <View style={{ gap: 8, width: "100%" }}>
+        {points.map((p) => (
+          <View key={p.label} style={[ill.privacyRow, { backgroundColor: p.bg, borderRadius: 10 }]}>
+            <View style={[ill.privacyIcon, { backgroundColor: p.bg }]}>
+              <Feather name={p.icon as any} size={14} color={p.color} />
+            </View>
+            <Text style={[ill.privacyLabel, { color: p.color }]}>{p.label}</Text>
+            <Feather name="check" size={13} color={p.color} />
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
+
+interface Slide {
+  id: string;
+  tag: string;
+  title: string;
+  description: string;
+  IllustrationComponent: React.ComponentType<{ colors: any }>;
+}
+
+const SLIDES: Slide[] = [
+  {
+    id: "1",
+    tag: "Zero manual entry",
+    title: "Every UPI payment,\nauto-tracked",
+    description:
+      "UPI Tracker reads your bank SMS from GPay, PhonePe, Paytm, and all major banks. No typing, no spreadsheets — it just works.",
+    IllustrationComponent: UPIIllustration,
+  },
+  {
+    id: "2",
+    tag: "Smart insights",
+    title: "See where your\nmoney goes",
+    description:
+      "Get a clear monthly snapshot with category breakdowns — Food, Transport, Shopping and more. Know exactly where every rupee went.",
+    IllustrationComponent: DashboardIllustration,
+  },
+  {
+    id: "3",
+    tag: "100% private",
+    title: "Your data stays\non your phone",
+    description:
+      "No account, no cloud, no sharing. We only extract amount, merchant, and date — never your message content. Everything lives on your device.",
+    IllustrationComponent: PrivacyIllustration,
+  },
+];
 
 function SlideItem({
   slide,
   index,
   scrollX,
 }: {
-  slide: OnboardingSlide;
+  slide: Slide;
   index: number;
   scrollX: Animated.SharedValue<number>;
 }) {
   const colors = useColors();
+  const IllComp = slide.IllustrationComponent;
 
   const animStyle = useAnimatedStyle(() => {
     const inputRange = [(index - 1) * width, index * width, (index + 1) * width];
     const opacity = interpolate(scrollX.value, inputRange, [0, 1, 0], Extrapolation.CLAMP);
-    const translateX = interpolate(scrollX.value, inputRange, [30, 0, -30], Extrapolation.CLAMP);
-    return { opacity, transform: [{ translateX }] };
+    const translateY = interpolate(scrollX.value, inputRange, [16, 0, 16], Extrapolation.CLAMP);
+    return { opacity, transform: [{ translateY }] };
   });
 
   return (
     <View style={[styles.slide, { width }]}>
-      <Animated.View style={[styles.illustrationWrapper, animStyle]}>
-        {slide.illustration}
+      <Animated.View style={[styles.illustrationBox, animStyle]}>
+        <IllComp colors={colors} />
       </Animated.View>
       <View style={styles.textBlock}>
-        <View style={[styles.tag, { backgroundColor: colors.emeraldSurface, borderRadius: 12 }]}>
+        <View style={[styles.tag, { backgroundColor: colors.emeraldSurface, borderRadius: 20 }]}>
           <Text style={[styles.tagText, { color: colors.primary }]}>{slide.tag}</Text>
         </View>
         <Text style={[styles.title, { color: colors.foreground }]}>{slide.title}</Text>
-        <Text style={[styles.description, { color: colors.mutedForeground }]}>
-          {slide.description}
-        </Text>
+        <Text style={[styles.description, { color: colors.mutedForeground }]}>{slide.description}</Text>
       </View>
     </View>
   );
@@ -184,34 +202,7 @@ export default function OnboardingScreen() {
   const flatRef = useRef<FlatList>(null);
   const scrollX = useSharedValue(0);
 
-  const slides: OnboardingSlide[] = [
-    {
-      id: "1",
-      illustration: <UPIIllustration colors={colors} />,
-      tag: "Zero manual entry",
-      title: "Every UPI payment,\nautomatically tracked",
-      description:
-        "UPI Tracker reads your bank SMS from GPay, PhonePe, Paytm, and all major banks. No typing, no spreadsheets — it just works.",
-    },
-    {
-      id: "2",
-      illustration: <DashboardIllustration colors={colors} />,
-      tag: "Smart insights",
-      title: "See where your\nmoney actually goes",
-      description:
-        "Get a clear monthly snapshot of your spending. View today's expenses, weekly totals, and your recent transactions at a glance.",
-    },
-    {
-      id: "3",
-      illustration: <PrivacyIllustration colors={colors} />,
-      tag: "100% private",
-      title: "Your data never\nleaves your phone",
-      description:
-        "Everything is stored locally on your device. No account, no cloud, no sharing. We only extract amount, merchant, and date — never your message content.",
-    },
-  ];
-
-  const isLastSlide = currentIndex === slides.length - 1;
+  const isLast = currentIndex === SLIDES.length - 1;
 
   const onViewableItemsChanged = useRef(
     ({ viewableItems }: { viewableItems: ViewToken[] }) => {
@@ -221,8 +212,8 @@ export default function OnboardingScreen() {
     }
   ).current;
 
-  const handleNext = () => {
-    if (isLastSlide) {
+  const goToNext = () => {
+    if (isLast) {
       completeOnboarding();
       router.replace("/permission");
     } else {
@@ -230,8 +221,19 @@ export default function OnboardingScreen() {
     }
   };
 
+  const goBack = () => {
+    if (currentIndex > 0) {
+      flatRef.current?.scrollToIndex({ index: currentIndex - 1, animated: true });
+    }
+  };
+
+  const skip = () => {
+    completeOnboarding();
+    router.replace("/permission");
+  };
+
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
-  const bottomPadding = Math.max(insets.bottom, Platform.OS === "web" ? 34 : 24) + 16;
+  const bottomPadding = Math.max(insets.bottom, Platform.OS === "web" ? 34 : 20) + 8;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background, paddingTop: topPadding }]}>
@@ -240,11 +242,8 @@ export default function OnboardingScreen() {
           <Feather name="zap" size={16} color="#fff" />
         </View>
         <Text style={[styles.logoText, { color: colors.foreground }]}>UPI Tracker</Text>
-        {!isLastSlide && (
-          <TouchableOpacity onPress={() => {
-            completeOnboarding();
-            router.replace("/permission");
-          }}>
+        {!isLast && (
+          <TouchableOpacity onPress={skip} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
             <Text style={[styles.skipText, { color: colors.mutedForeground }]}>Skip</Text>
           </TouchableOpacity>
         )}
@@ -252,53 +251,42 @@ export default function OnboardingScreen() {
 
       <FlatList
         ref={flatRef}
-        data={slides}
+        data={SLIDES}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         keyExtractor={(item) => item.id}
-        onScroll={(e) => {
-          scrollX.value = e.nativeEvent.contentOffset.x;
-        }}
+        onScroll={(e) => { scrollX.value = e.nativeEvent.contentOffset.x; }}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={{ viewAreaCoveragePercentThreshold: 50 }}
         renderItem={({ item, index }) => (
           <SlideItem slide={item} index={index} scrollX={scrollX} />
         )}
-        style={styles.flatList}
         scrollEventThrottle={16}
+        style={{ flex: 1 }}
       />
 
       <View style={[styles.footer, { paddingBottom: bottomPadding }]}>
-        <View style={styles.dots}>
-          {slides.map((_, i) => (
+        <View style={styles.dotsRow}>
+          {SLIDES.map((_, i) => (
             <View
               key={i}
               style={[
                 styles.dot,
                 {
                   backgroundColor: i === currentIndex ? colors.primary : colors.border,
-                  width: i === currentIndex ? 28 : 8,
-                  opacity: i === currentIndex ? 1 : 0.5,
+                  width: i === currentIndex ? 24 : 8,
                 },
               ]}
             />
           ))}
         </View>
 
-        <View style={styles.footerRow}>
+        <View style={styles.btnRow}>
           {currentIndex > 0 && (
             <TouchableOpacity
-              style={[
-                styles.backButton,
-                { borderColor: colors.border, borderRadius: colors.radius, borderWidth: 1 },
-              ]}
-              onPress={() =>
-                flatRef.current?.scrollToIndex({
-                  index: currentIndex - 1,
-                  animated: true,
-                })
-              }
+              style={[styles.backBtn, { borderColor: colors.border, borderRadius: colors.radius }]}
+              onPress={goBack}
               activeOpacity={0.7}
             >
               <Feather name="arrow-left" size={20} color={colors.foreground} />
@@ -306,25 +294,17 @@ export default function OnboardingScreen() {
           )}
           <TouchableOpacity
             style={[
-              styles.nextButton,
-              {
-                backgroundColor: colors.primary,
-                borderRadius: colors.radius,
-                flex: currentIndex > 0 ? 1 : undefined,
-                width: currentIndex === 0 ? "100%" : undefined,
-              },
+              styles.nextBtn,
+              { backgroundColor: colors.primary, borderRadius: colors.radius },
+              currentIndex === 0 && styles.nextBtnFull,
             ]}
-            onPress={handleNext}
+            onPress={goToNext}
             activeOpacity={0.85}
           >
-            <Text style={[styles.nextText, { color: colors.primaryForeground }]}>
-              {isLastSlide ? "Get Started" : "Continue"}
+            <Text style={[styles.nextBtnText, { color: colors.primaryForeground }]}>
+              {isLast ? "Get Started" : "Continue"}
             </Text>
-            <Feather
-              name={isLastSlide ? "arrow-right" : "arrow-right"}
-              size={18}
-              color={colors.primaryForeground}
-            />
+            <Feather name="arrow-right" size={18} color={colors.primaryForeground} />
           </TouchableOpacity>
         </View>
       </View>
@@ -332,175 +312,50 @@ export default function OnboardingScreen() {
   );
 }
 
-const illStyles = StyleSheet.create({
-  wrapper: {
+const ill = StyleSheet.create({
+  root: {
     width: 240,
-    height: 240,
+    height: 260,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
   },
-  phone: {
-    width: 110,
-    height: 180,
-    padding: 6,
-    shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
-  },
-  phoneScreen: {
-    flex: 1,
-    borderRadius: 14,
-    padding: 8,
-    gap: 6,
-    overflow: "hidden",
-  },
-  phoneTopBar: {
-    height: 8,
-    borderRadius: 4,
-    width: "60%",
-    alignSelf: "center",
-    marginBottom: 4,
-  },
-  phoneSmsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  phoneSmsIcon: {
-    width: 22,
-    height: 22,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  phoneSmsLines: {
-    flex: 1,
-    gap: 4,
-  },
-  phoneSmsLine: {
-    height: 5,
-    borderRadius: 2,
-  },
-  phoneArrow: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 6,
-    borderRightWidth: 6,
-    borderTopWidth: 8,
-    borderLeftColor: "transparent",
-    borderRightColor: "transparent",
-    alignSelf: "center",
-  },
-  phoneTxCard: {
-    padding: 8,
-    gap: 4,
-  },
-  phoneTxRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  phoneTxAmt: {
-    fontSize: 15,
-    fontFamily: "Inter_700Bold",
-  },
-  phoneTxLine: {
-    flex: 1,
-    height: 2,
-    borderRadius: 1,
-  },
-  phoneTxLine2: {
-    height: 5,
-    borderRadius: 2,
-  },
-  badgeLeft: {
-    position: "absolute",
-    left: 0,
-    top: 40,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  badgeRight: {
-    position: "absolute",
-    right: 0,
-    top: 80,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  badgeBottom: {
-    position: "absolute",
-    left: 20,
-    bottom: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  dashCard: {
-    width: 220,
-    padding: 14,
-    gap: 10,
-  },
-  dashHeader: {
-    padding: 12,
-    gap: 2,
-  },
-  dashBars: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    height: 58,
-    gap: 4,
-    paddingHorizontal: 4,
-  },
-  dashBarCol: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "flex-end",
-    height: "100%",
-  },
-  dashBar: {
-    width: "100%",
-  },
-  dashTxPreview: {
-    gap: 6,
-  },
-  dashTxRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 8,
-    gap: 8,
-  },
-  dashTxDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  shieldOuter: {
-    width: 160,
-    height: 160,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  shieldInner: {
-    width: 120,
-    height: 120,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  privacyChip: {
-    position: "absolute",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
+  phoneBody: { width: 108, height: 190, padding: 5 },
+  screen: { flex: 1, borderRadius: 17, overflow: "hidden", padding: 8, gap: 7 },
+  notch: { width: 36, height: 8, borderRadius: 4, alignSelf: "center", marginBottom: 2 },
+  smsCard: { padding: 8, gap: 5 },
+  smsHeader: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 3 },
+  smsAvatar: { width: 18, height: 18, alignItems: "center", justifyContent: "center" },
+  smsSender: { fontSize: 9, fontFamily: "Inter_500Medium" },
+  smsLine: { height: 5, borderRadius: 2, marginBottom: 2 },
+  arrow: { width: 24, height: 24, alignItems: "center", justifyContent: "center", alignSelf: "center" },
+  txCard: { padding: 8, gap: 4 },
+  txRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  txLabel: { fontSize: 10, fontFamily: "Inter_600SemiBold" },
+  txAmt: { fontSize: 12, fontFamily: "Inter_700Bold" },
+  badge1: { position: "absolute", left: 0, top: 30, paddingHorizontal: 10, paddingVertical: 6 },
+  badge2: { position: "absolute", right: 0, top: 90, paddingHorizontal: 10, paddingVertical: 6 },
+  badge3: { position: "absolute", left: 10, bottom: 20, paddingHorizontal: 10, paddingVertical: 6 },
+  badgeText: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
+  dashCard: { width: 220, padding: 12, gap: 10 },
+  dashHeader: { padding: 10, gap: 2 },
+  dashHeaderSub: { fontSize: 10, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.7)" },
+  dashHeaderAmt: { fontSize: 20, fontFamily: "Inter_700Bold", color: "#fff" },
+  barsWrapper: { flexDirection: "row", alignItems: "flex-end", height: 52, gap: 5, paddingHorizontal: 4 },
+  bar: { flex: 1 },
+  catRow: { flexDirection: "row", gap: 6 },
+  catChip: { flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingVertical: 5, gap: 4 },
+  catDot: { width: 6, height: 6, borderRadius: 3 },
+  catLabel: { fontSize: 11, fontFamily: "Inter_500Medium" },
+  shieldRing: { width: 110, height: 110, alignItems: "center", justifyContent: "center" },
+  shieldCore: { width: 86, height: 86, alignItems: "center", justifyContent: "center" },
+  privacyRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 14, paddingVertical: 10, gap: 10 },
+  privacyIcon: { width: 24, height: 24, alignItems: "center", justifyContent: "center", borderRadius: 6 },
+  privacyLabel: { flex: 1, fontSize: 13, fontFamily: "Inter_500Medium" },
 });
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -523,34 +378,30 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_400Regular",
   },
-  flatList: {
-    flex: 1,
-  },
   slide: {
-    flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 24,
-    gap: 36,
+    paddingHorizontal: 28,
+    gap: 28,
   },
-  illustrationWrapper: {
+  illustrationBox: {
     alignItems: "center",
     justifyContent: "center",
   },
   textBlock: {
     alignItems: "center",
-    gap: 12,
+    gap: 10,
     width: "100%",
   },
   tag: {
     paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingVertical: 5,
   },
   tagText: {
     fontSize: 12,
     fontFamily: "Inter_600SemiBold",
     textTransform: "uppercase",
-    letterSpacing: 0.8,
+    letterSpacing: 0.7,
   },
   title: {
     fontSize: 26,
@@ -560,44 +411,49 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
   },
   description: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
-    lineHeight: 24,
+    lineHeight: 22,
     maxWidth: 300,
   },
   footer: {
     paddingHorizontal: 20,
-    gap: 16,
+    gap: 14,
   },
-  dots: {
+  dotsRow: {
     flexDirection: "row",
     justifyContent: "center",
-    gap: 6,
     alignItems: "center",
+    gap: 6,
   },
   dot: {
     height: 8,
     borderRadius: 4,
   },
-  footerRow: {
+  btnRow: {
     flexDirection: "row",
-    gap: 12,
+    gap: 10,
   },
-  backButton: {
+  backBtn: {
     width: 54,
     height: 54,
     alignItems: "center",
     justifyContent: "center",
+    borderWidth: 1,
   },
-  nextButton: {
+  nextBtn: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 16,
     gap: 8,
   },
-  nextText: {
+  nextBtnFull: {
+    flex: 1,
+  },
+  nextBtnText: {
     fontSize: 16,
     fontFamily: "Inter_600SemiBold",
   },

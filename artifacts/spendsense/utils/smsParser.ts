@@ -1,11 +1,6 @@
 import { generateId } from "@/contexts/TransactionContext";
 import type { Transaction } from "@/contexts/TransactionContext";
-
-interface ParsedTransaction {
-  amount: number;
-  merchant: string;
-  type: "debit" | "credit";
-}
+import { categorizeTransaction } from "@/constants/categories";
 
 const UPI_DEBIT_PATTERNS = [
   /(?:debited|deducted|spent|paid)\s+(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i,
@@ -49,27 +44,23 @@ export function isFinancialSms(smsBody: string): boolean {
   return matchCount >= 2;
 }
 
-function extractAmount(smsBody: string): { amount: number; type: "debit" | "credit" } | null {
+function extractAmount(
+  smsBody: string
+): { amount: number; type: "debit" | "credit" } | null {
   for (const pattern of UPI_DEBIT_PATTERNS) {
     const match = smsBody.match(pattern);
     if (match && match[1]) {
       const amount = parseFloat(match[1].replace(/,/g, ""));
-      if (!isNaN(amount) && amount > 0) {
-        return { amount, type: "debit" };
-      }
+      if (!isNaN(amount) && amount > 0) return { amount, type: "debit" };
     }
   }
-
   for (const pattern of UPI_CREDIT_PATTERNS) {
     const match = smsBody.match(pattern);
     if (match && match[1]) {
       const amount = parseFloat(match[1].replace(/,/g, ""));
-      if (!isNaN(amount) && amount > 0) {
-        return { amount, type: "credit" };
-      }
+      if (!isNaN(amount) && amount > 0) return { amount, type: "credit" };
     }
   }
-
   return null;
 }
 
@@ -83,14 +74,11 @@ function extractMerchant(smsBody: string): string {
       }
     }
   }
-
   const upiMatch = smsBody.match(/([a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+)/);
   if (upiMatch) {
-    const vpa = upiMatch[1];
-    const handle = vpa.split("@")[0];
+    const handle = upiMatch[1].split("@")[0];
     return toTitleCase(handle.replace(/[._]/g, " ").trim());
   }
-
   return "Unknown Merchant";
 }
 
@@ -98,7 +86,7 @@ function toTitleCase(str: string): string {
   return str
     .toLowerCase()
     .split(" ")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
 }
 
@@ -108,12 +96,10 @@ export function parseSmsToTransaction(
   sender: string
 ): Transaction | null {
   if (!isFinancialSms(smsBody)) return null;
-
   const extracted = extractAmount(smsBody);
   if (!extracted) return null;
-
   const merchant = extractMerchant(smsBody);
-
+  const category = categorizeTransaction(merchant);
   return {
     id: generateId(),
     amount: extracted.amount,
@@ -121,6 +107,7 @@ export function parseSmsToTransaction(
     date: smsDate,
     source: sender || "SMS",
     type: extracted.type,
+    category,
     created_at: new Date().toISOString(),
   };
 }
@@ -179,10 +166,10 @@ export function parseSampleSmsMessages(): Transaction[] {
     },
   ];
 
-  const transactions: Transaction[] = [];
+  const txs: Transaction[] = [];
   for (const msg of sampleMessages) {
     const tx = parseSmsToTransaction(msg.body, msg.date, msg.sender);
-    if (tx) transactions.push(tx);
+    if (tx) txs.push(tx);
   }
-  return transactions;
+  return txs;
 }

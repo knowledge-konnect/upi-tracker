@@ -6,6 +6,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import type { Category } from "@/constants/categories";
 
 export interface Transaction {
   id: string;
@@ -15,7 +16,14 @@ export interface Transaction {
   source: string;
   rawSms?: string;
   type: "debit" | "credit";
+  category: Category;
   created_at: string;
+}
+
+interface CategoryTotal {
+  category: Category;
+  amount: number;
+  count: number;
 }
 
 interface TransactionContextType {
@@ -29,6 +37,7 @@ interface TransactionContextType {
   totalWeekly: number;
   recentTransactions: Transaction[];
   filterByDate: (startDate: string, endDate: string) => Transaction[];
+  categoryBreakdown: CategoryTotal[];
 }
 
 const TransactionContext = createContext<TransactionContextType | undefined>(
@@ -102,11 +111,7 @@ export function TransactionProvider({
 
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const startOfDay = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate()
-  );
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startOfWeek = new Date(now);
   startOfWeek.setDate(now.getDate() - 7);
 
@@ -139,6 +144,26 @@ export function TransactionProvider({
     [transactions]
   );
 
+  const categoryBreakdown: CategoryTotal[] = React.useMemo(() => {
+    const monthlyDebits = debitTransactions.filter(
+      (t) => new Date(t.date) >= startOfMonth
+    );
+    const map: Record<string, { amount: number; count: number }> = {};
+    for (const t of monthlyDebits) {
+      const cat = t.category || "other";
+      if (!map[cat]) map[cat] = { amount: 0, count: 0 };
+      map[cat].amount += t.amount;
+      map[cat].count += 1;
+    }
+    return Object.entries(map)
+      .map(([category, data]) => ({
+        category: category as Category,
+        amount: data.amount,
+        count: data.count,
+      }))
+      .sort((a, b) => b.amount - a.amount);
+  }, [transactions]);
+
   return (
     <TransactionContext.Provider
       value={{
@@ -152,6 +177,7 @@ export function TransactionProvider({
         totalWeekly,
         recentTransactions,
         filterByDate,
+        categoryBreakdown,
       }}
     >
       {children}
@@ -161,7 +187,8 @@ export function TransactionProvider({
 
 export function useTransactions() {
   const ctx = useContext(TransactionContext);
-  if (!ctx) throw new Error("useTransactions must be used within TransactionProvider");
+  if (!ctx)
+    throw new Error("useTransactions must be used within TransactionProvider");
   return ctx;
 }
 

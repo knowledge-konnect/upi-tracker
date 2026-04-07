@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import { router } from "expo-router";
 import React from "react";
 import {
   Platform,
@@ -8,39 +9,46 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, {
-  FadeInDown,
-  FadeInUp,
-} from "react-native-reanimated";
 
-import { TransactionCard } from "@/components/TransactionCard";
-import { StatCard } from "@/components/StatCard";
+import { CategoryBreakdown } from "@/components/CategoryBreakdown";
 import { EmptyState } from "@/components/EmptyState";
-import { useColors } from "@/hooks/useColors";
-import { useTransactions } from "@/contexts/TransactionContext";
+import { StatCard } from "@/components/StatCard";
+import { TransactionCard } from "@/components/TransactionCard";
 import { useOnboarding } from "@/contexts/OnboardingContext";
-import { router } from "expo-router";
+import { useTransactions } from "@/contexts/TransactionContext";
+import { useColors } from "@/hooks/useColors";
 
 function getMonthName(): string {
-  return new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  return new Date().toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric",
+  });
 }
 
 function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
   return "Good evening";
 }
 
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { totalMonthly, totalToday, totalWeekly, recentTransactions, isLoading } = useTransactions();
+  const {
+    totalMonthly,
+    totalToday,
+    totalWeekly,
+    recentTransactions,
+    categoryBreakdown,
+  } = useTransactions();
   const { hasSmsPermission } = useOnboarding();
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
-  const bottomPadding = Math.max(insets.bottom, Platform.OS === "web" ? 34 : 0) + 90;
+  const bottomPadding =
+    Math.max(insets.bottom, Platform.OS === "web" ? 34 : 0) + 90;
 
   return (
     <ScrollView
@@ -48,12 +56,7 @@ export default function HomeScreen() {
       contentContainerStyle={{ paddingBottom: bottomPadding }}
       showsVerticalScrollIndicator={false}
     >
-      <View
-        style={[
-          styles.header,
-          { paddingTop: topPadding + 12 },
-        ]}
-      >
+      <View style={[styles.header, { paddingTop: topPadding + 12 }]}>
         <View>
           <Text style={[styles.greeting, { color: colors.mutedForeground }]}>
             {getGreeting()}
@@ -66,7 +69,10 @@ export default function HomeScreen() {
           <TouchableOpacity
             style={[
               styles.smsAlert,
-              { backgroundColor: colors.emeraldSurface, borderRadius: 12 },
+              {
+                backgroundColor: colors.emeraldSurface,
+                borderRadius: 12,
+              },
             ]}
             onPress={() => router.push("/permission")}
           >
@@ -78,14 +84,27 @@ export default function HomeScreen() {
         )}
       </View>
 
-      <Animated.View entering={FadeInDown.duration(500).springify()} style={[styles.mainCard, { backgroundColor: colors.primary, borderRadius: colors.radius }]}>
+      <Animated.View
+        entering={FadeInDown.duration(500).springify()}
+        style={[
+          styles.mainCard,
+          { backgroundColor: colors.primary, borderRadius: colors.radius },
+        ]}
+      >
         <Text style={styles.mainCardLabel}>Monthly Total</Text>
         <Text style={styles.mainCardMonth}>{getMonthName()}</Text>
         <Text style={styles.mainCardAmount}>
-          ₹{totalMonthly.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+          ₹
+          {totalMonthly.toLocaleString("en-IN", {
+            maximumFractionDigits: 0,
+          })}
         </Text>
         <View style={styles.mainCardBadge}>
-          <Feather name="trending-up" size={12} color="rgba(255,255,255,0.8)" />
+          <Feather
+            name="trending-up"
+            size={12}
+            color="rgba(255,255,255,0.8)"
+          />
           <Text style={styles.mainCardBadgeText}>Tracked automatically</Text>
         </View>
       </Animated.View>
@@ -95,8 +114,38 @@ export default function HomeScreen() {
         style={styles.statsRow}
       >
         <StatCard label="Today" amount={totalToday} subtitle="Expenses today" />
-        <StatCard label="This Week" amount={totalWeekly} subtitle="Last 7 days" />
+        <StatCard
+          label="This Week"
+          amount={totalWeekly}
+          subtitle="Last 7 days"
+        />
       </Animated.View>
+
+      {categoryBreakdown.length > 0 && (
+        <Animated.View
+          entering={FadeInDown.duration(500).delay(150).springify()}
+          style={styles.section}
+        >
+          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>
+            Spending by Category
+          </Text>
+          <View
+            style={[
+              styles.categoryCard,
+              {
+                backgroundColor: colors.card,
+                borderRadius: colors.radius,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <CategoryBreakdown
+              breakdown={categoryBreakdown}
+              totalMonthly={totalMonthly}
+            />
+          </View>
+        </Animated.View>
+      )}
 
       <Animated.View
         entering={FadeInDown.duration(500).delay(200).springify()}
@@ -106,8 +155,12 @@ export default function HomeScreen() {
           Recent Transactions
         </Text>
         {recentTransactions.length > 0 && (
-          <TouchableOpacity onPress={() => router.push("/(tabs)/transactions")}>
-            <Text style={[styles.seeAll, { color: colors.primary }]}>See all</Text>
+          <TouchableOpacity
+            onPress={() => router.push("/(tabs)/transactions")}
+          >
+            <Text style={[styles.seeAll, { color: colors.primary }]}>
+              See all
+            </Text>
           </TouchableOpacity>
         )}
       </Animated.View>
@@ -137,9 +190,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -207,7 +258,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     marginHorizontal: 20,
     gap: 12,
-    marginBottom: 24,
+    marginBottom: 20,
+  },
+  section: {
+    marginHorizontal: 20,
+    marginBottom: 20,
+    gap: 10,
+  },
+  categoryCard: {
+    padding: 16,
+    borderWidth: 1,
   },
   sectionHeader: {
     flexDirection: "row",

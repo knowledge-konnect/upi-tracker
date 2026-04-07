@@ -1,10 +1,11 @@
 import { Feather } from "@expo/vector-icons";
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   FlatList,
   Platform,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -15,23 +16,21 @@ import { EmptyState } from "@/components/EmptyState";
 import { useColors } from "@/hooks/useColors";
 import { useTransactions } from "@/contexts/TransactionContext";
 import type { Transaction } from "@/contexts/TransactionContext";
+import type { Category } from "@/constants/categories";
+import { CATEGORIES } from "@/constants/categories";
 
 type FilterType = "all" | "today" | "week" | "month";
 
-const FILTER_OPTIONS: { label: string; value: FilterType }[] = [
+const DATE_FILTER_OPTIONS: { label: string; value: FilterType }[] = [
   { label: "All", value: "all" },
   { label: "Today", value: "today" },
-  { label: "This Week", value: "week" },
-  { label: "This Month", value: "month" },
+  { label: "Week", value: "week" },
+  { label: "Month", value: "month" },
 ];
 
-function getFilteredTransactions(
-  transactions: Transaction[],
-  filter: FilterType
-): Transaction[] {
+function getDateFiltered(txs: Transaction[], filter: FilterType): Transaction[] {
+  if (filter === "all") return txs;
   const now = new Date();
-  if (filter === "all") return transactions;
-
   const cutoff = new Date();
   if (filter === "today") {
     cutoff.setHours(0, 0, 0, 0);
@@ -41,22 +40,41 @@ function getFilteredTransactions(
     cutoff.setDate(1);
     cutoff.setHours(0, 0, 0, 0);
   }
-  return transactions.filter((t) => new Date(t.date) >= cutoff);
+  return txs.filter((t) => new Date(t.date) >= cutoff);
 }
 
 export default function TransactionsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { transactions } = useTransactions();
-  const [filter, setFilter] = useState<FilterType>("all");
+  const [dateFilter, setDateFilter] = useState<FilterType>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
 
-  const filtered = getFilteredTransactions(transactions, filter);
+  const filtered = useMemo(() => {
+    let result = getDateFiltered(transactions, dateFilter);
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      result = result.filter(
+        (t) =>
+          t.merchant.toLowerCase().includes(q) ||
+          t.source.toLowerCase().includes(q) ||
+          t.amount.toString().includes(q) ||
+          (t.category && t.category.toLowerCase().includes(q))
+      );
+    }
+    return result;
+  }, [transactions, dateFilter, searchQuery]);
+
   const totalFiltered = filtered
     .filter((t) => t.type === "debit")
     .reduce((sum, t) => sum + t.amount, 0);
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
-  const bottomPadding = Math.max(insets.bottom, Platform.OS === "web" ? 34 : 0) + 90;
+  const bottomPadding =
+    Math.max(insets.bottom, Platform.OS === "web" ? 34 : 0) + 90;
+
+  const hasSearch = searchQuery.trim().length > 0;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -64,32 +82,73 @@ export default function TransactionsScreen() {
         <Text style={[styles.title, { color: colors.foreground }]}>
           Transactions
         </Text>
-        {filtered.length > 0 && (
-          <View style={[styles.totalBadge, { backgroundColor: colors.emeraldSurface, borderRadius: 8 }]}>
+        {filtered.length > 0 && !hasSearch && (
+          <View
+            style={[
+              styles.totalBadge,
+              { backgroundColor: colors.emeraldSurface, borderRadius: 8 },
+            ]}
+          >
             <Text style={[styles.totalText, { color: colors.primary }]}>
               ₹{totalFiltered.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
             </Text>
-            <Text style={[styles.totalLabel, { color: colors.primary }]}>spent</Text>
+            <Text style={[styles.totalLabel, { color: colors.primary }]}>
+              spent
+            </Text>
           </View>
         )}
       </View>
 
-      <View style={[styles.filterBar]}>
-        {FILTER_OPTIONS.map((opt) => (
+      <View
+        style={[
+          styles.searchRow,
+          {
+            backgroundColor: searchFocused ? colors.card : colors.muted,
+            borderRadius: 12,
+            borderColor: searchFocused ? colors.primary : "transparent",
+            borderWidth: 1.5,
+          },
+        ]}
+      >
+        <Feather
+          name="search"
+          size={16}
+          color={searchFocused ? colors.primary : colors.mutedForeground}
+        />
+        <TextInput
+          style={[styles.searchInput, { color: colors.foreground }]}
+          placeholder="Search by merchant, amount..."
+          placeholderTextColor={colors.mutedForeground}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          onFocus={() => setSearchFocused(true)}
+          onBlur={() => setSearchFocused(false)}
+          returnKeyType="search"
+          clearButtonMode="while-editing"
+        />
+        {hasSearch && (
+          <TouchableOpacity onPress={() => setSearchQuery("")}>
+            <Feather name="x" size={16} color={colors.mutedForeground} />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      <View style={styles.filterBar}>
+        {DATE_FILTER_OPTIONS.map((opt) => (
           <TouchableOpacity
             key={opt.value}
             style={[
               styles.filterChip,
               {
                 backgroundColor:
-                  filter === opt.value ? colors.primary : colors.card,
+                  dateFilter === opt.value ? colors.primary : colors.card,
                 borderRadius: 20,
                 borderColor:
-                  filter === opt.value ? colors.primary : colors.border,
+                  dateFilter === opt.value ? colors.primary : colors.border,
                 borderWidth: 1,
               },
             ]}
-            onPress={() => setFilter(opt.value)}
+            onPress={() => setDateFilter(opt.value)}
             activeOpacity={0.8}
           >
             <Text
@@ -97,7 +156,7 @@ export default function TransactionsScreen() {
                 styles.filterChipText,
                 {
                   color:
-                    filter === opt.value
+                    dateFilter === opt.value
                       ? colors.primaryForeground
                       : colors.mutedForeground,
                 },
@@ -119,21 +178,28 @@ export default function TransactionsScreen() {
           filtered.length === 0 && { flex: 1 },
         ]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           <EmptyState
-            icon="credit-card"
-            title="No transactions"
+            icon={hasSearch ? "search" : "credit-card"}
+            title={hasSearch ? "No results found" : "No transactions"}
             description={
-              filter === "all"
-                ? "Enable SMS access on the Home screen to start tracking expenses"
-                : `No transactions found for the selected period`
+              hasSearch
+                ? `No transactions match "${searchQuery}"`
+                : dateFilter === "all"
+                ? "Enable SMS access on the Home screen to start tracking"
+                : "No transactions in this period"
             }
           />
         }
         ListHeaderComponent={
           filtered.length > 0 ? (
-            <Text style={[styles.countLabel, { color: colors.mutedForeground }]}>
-              {filtered.length} transaction{filtered.length !== 1 ? "s" : ""}
+            <Text
+              style={[styles.countLabel, { color: colors.mutedForeground }]}
+            >
+              {filtered.length} transaction
+              {filtered.length !== 1 ? "s" : ""}
+              {hasSearch ? ` for "${searchQuery}"` : ""}
             </Text>
           ) : null
         }
@@ -143,9 +209,7 @@ export default function TransactionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+  container: { flex: 1 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -171,6 +235,21 @@ const styles = StyleSheet.create({
   totalLabel: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
+  },
+  searchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 10,
+    marginBottom: 10,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: "Inter_400Regular",
+    padding: 0,
   },
   filterBar: {
     flexDirection: "row",

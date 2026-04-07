@@ -3,6 +3,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import type { Transaction } from "@/contexts/TransactionContext";
+import { CATEGORIES } from "@/constants/categories";
 import { useColors } from "@/hooks/useColors";
 
 interface TransactionCardProps {
@@ -22,7 +23,6 @@ function formatDate(dateStr: string): string {
   const diffMs = now.getTime() - d.getTime();
   const diffHours = diffMs / (1000 * 60 * 60);
   const diffDays = Math.floor(diffHours / 24);
-
   if (diffHours < 1) return "Just now";
   if (diffHours < 24) return `${Math.floor(diffHours)}h ago`;
   if (diffDays === 1) return "Yesterday";
@@ -30,31 +30,10 @@ function formatDate(dateStr: string): string {
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
-function getMerchantIcon(merchant: string): { name: string; lib: "Feather" } {
-  const lower = merchant.toLowerCase();
-  if (lower.includes("swiggy") || lower.includes("zomato") || lower.includes("food"))
-    return { name: "coffee", lib: "Feather" };
-  if (lower.includes("amazon") || lower.includes("flipkart") || lower.includes("shop"))
-    return { name: "shopping-bag", lib: "Feather" };
-  if (lower.includes("ola") || lower.includes("uber") || lower.includes("rapido"))
-    return { name: "navigation", lib: "Feather" };
-  if (lower.includes("jio") || lower.includes("airtel") || lower.includes("bsnl"))
-    return { name: "smartphone", lib: "Feather" };
-  if (lower.includes("atm") || lower.includes("withdrawal"))
-    return { name: "credit-card", lib: "Feather" };
-  if (lower.includes("netflix") || lower.includes("hotstar") || lower.includes("spotify"))
-    return { name: "play-circle", lib: "Feather" };
-  if (lower.includes("irctc") || lower.includes("train") || lower.includes("rail"))
-    return { name: "map", lib: "Feather" };
-  if (lower.includes("bigbasket") || lower.includes("grofer") || lower.includes("grocery"))
-    return { name: "package", lib: "Feather" };
-  return { name: "arrow-up-right", lib: "Feather" };
-}
-
 export function TransactionCard({ transaction, compact = false }: TransactionCardProps) {
   const colors = useColors();
-  const icon = getMerchantIcon(transaction.merchant);
   const isDebit = transaction.type === "debit";
+  const cat = transaction.category ? CATEGORIES[transaction.category] : CATEGORIES.other;
 
   const initials = transaction.merchant
     .split(" ")
@@ -77,15 +56,10 @@ export function TransactionCard({ transaction, compact = false }: TransactionCar
       <View
         style={[
           styles.iconContainer,
-          {
-            backgroundColor: isDebit ? "#FEF2F2" : "#ECFDF5",
-            borderRadius: 12,
-          },
+          { backgroundColor: cat.bg, borderRadius: 12 },
         ]}
       >
-        <Text style={[styles.initials, { color: isDebit ? "#EF4444" : colors.primary }]}>
-          {initials}
-        </Text>
+        <Feather name={cat.icon as any} size={18} color={cat.color} />
       </View>
 
       <View style={styles.info}>
@@ -99,9 +73,16 @@ export function TransactionCard({ transaction, compact = false }: TransactionCar
           <Text style={[styles.meta, { color: colors.mutedForeground }]}>
             {formatDate(transaction.date)}
           </Text>
-          <View style={[styles.dot, { backgroundColor: colors.mutedForeground }]} />
-          <Text style={[styles.meta, { color: colors.mutedForeground }]}>
-            {transaction.source}
+          <View
+            style={[styles.dot, { backgroundColor: colors.mutedForeground }]}
+          />
+          <Text
+            style={[
+              styles.catLabel,
+              { color: cat.color, backgroundColor: cat.bg, borderRadius: 6 },
+            ]}
+          >
+            {cat.label}
           </Text>
         </View>
       </View>
@@ -115,7 +96,12 @@ export function TransactionCard({ transaction, compact = false }: TransactionCar
         >
           {isDebit ? "-" : "+"}{formatAmount(transaction.amount)}
         </Text>
-        <View style={[styles.typeBadge, { backgroundColor: isDebit ? "#FEF2F2" : "#ECFDF5" }]}>
+        <View
+          style={[
+            styles.typeBadge,
+            { backgroundColor: isDebit ? "#FEF2F2" : "#ECFDF5" },
+          ]}
+        >
           <Feather
             name={isDebit ? "arrow-up-right" : "arrow-down-left"}
             size={10}
@@ -142,13 +128,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 12,
   },
-  initials: {
-    fontSize: 15,
-    fontFamily: "Inter_700Bold",
-  },
   info: {
     flex: 1,
-    gap: 3,
+    gap: 4,
   },
   merchant: {
     fontSize: 15,
@@ -167,6 +149,12 @@ const styles = StyleSheet.create({
     width: 3,
     height: 3,
     borderRadius: 1.5,
+  },
+  catLabel: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
   amountContainer: {
     alignItems: "flex-end",
