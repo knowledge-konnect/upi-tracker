@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "SpendSense",
+    "name": "UPI Tracker",
     "slug": "spendsense",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "spendsense",
+    "scheme": "upitracker",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": false,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "SpendSense needs SMS access to detect your bank and UPI transactions automatically."
+        "NSLocationWhenInUseUsageDescription": "UPI Tracker reads bank and UPI transaction SMS to automatically detect your expenses."
       }
     },
     "android": {

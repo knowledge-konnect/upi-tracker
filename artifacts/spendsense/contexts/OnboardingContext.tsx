@@ -19,8 +19,8 @@ const OnboardingContext = createContext<OnboardingContextType | undefined>(
   undefined
 );
 
-const ONBOARDED_KEY = "@spendsense_onboarded";
-const SMS_PERMISSION_KEY = "@spendsense_sms_permission";
+const ONBOARDED_KEY = "@upitracker_onboarded";
+const SMS_PERMISSION_KEY = "@upitracker_sms_permission";
 
 export function OnboardingProvider({
   children,

@@ -83,7 +83,7 @@ export default function PermissionScreen() {
             Your Privacy Matters
           </Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            SpendSense needs SMS access to automatically detect your expenses.
+            UPI Tracker needs SMS access to automatically detect your expenses.
             Here's exactly what we do and don't do.
           </Text>
         </View>

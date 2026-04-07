@@ -18,7 +18,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 ## Artifacts
 
-### SpendSense (Mobile App - Expo)
+### UPI Tracker (Mobile App - Expo)
 - **Directory**: `artifacts/spendsense/`
 - **Purpose**: Privacy-first expense tracking via SMS reading (India-focused, UPI/bank SMS)
 - **No backend** — all data stored locally with AsyncStorage

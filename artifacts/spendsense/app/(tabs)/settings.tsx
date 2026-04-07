@@ -137,9 +137,9 @@ export default function SettingsScreen() {
     }
   };
 
-  const privacyPolicy = `SpendSense Privacy Policy
+  const privacyPolicy = `UPI Tracker Privacy Policy
 
-SpendSense reads transaction SMS messages to detect expenses. We:
+UPI Tracker reads transaction SMS messages to detect expenses. We:
 
 • Only access SMS from bank senders (HDFC, SBI, ICICI, etc.)
 • Extract only: amount, merchant, and date
@@ -232,7 +232,7 @@ Your financial data is yours and stays on your device.`;
 
       <View style={styles.footer}>
         <Text style={[styles.footerText, { color: colors.mutedForeground }]}>
-          SpendSense — Privacy-first expense tracking
+          UPI Tracker — Privacy-first expense tracking
         </Text>
         <Text style={[styles.footerText, { color: colors.mutedForeground }]}>
           No account required. No data uploaded.

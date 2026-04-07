@@ -73,11 +73,11 @@ export default function SplashScreen() {
       </Animated.View>
 
       <Animated.View style={[styles.textContainer, textStyle]}>
-        <Text style={styles.appName}>SpendSense</Text>
+        <Text style={styles.appName}>UPI Tracker</Text>
       </Animated.View>
 
       <Animated.View style={[styles.taglineContainer, taglineStyle]}>
-        <Text style={styles.tagline}>Smart. Private. Automatic.</Text>
+        <Text style={styles.tagline}>Your money. Tracked automatically.</Text>
       </Animated.View>
     </View>
   );

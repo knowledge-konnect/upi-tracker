@@ -35,7 +35,7 @@ const TransactionContext = createContext<TransactionContextType | undefined>(
   undefined
 );
 
-const STORAGE_KEY = "@spendsense_transactions";
+const STORAGE_KEY = "@upitracker_transactions";
 
 function generateId(): string {
   return Date.now().toString() + Math.random().toString(36).substr(2, 9);
